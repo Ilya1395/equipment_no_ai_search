@@ -263,6 +263,24 @@ if run:
                     max_results=max_sources,
                     manual_urls=manual_urls,
                 )
+            except TypeError as exc:
+                # Защита на случай, если в GitHub случайно остался старый utils/search.py
+                # без параметра manual_urls. Приложение не падает, а продолжает поиск.
+                if "manual_urls" in str(exc):
+                    sources = collect_sources(
+                        engine=search_engine,
+                        class_name=class_name.strip(),
+                        subclass_name=subclass_name.strip(),
+                        model_code=model_code.strip(),
+                        max_results=max_sources,
+                    )
+                    st.warning(
+                        "В репозитории обнаружена старая версия utils/search.py без поддержки ручных ссылок. "
+                        "Загрузите новый файл utils/search.py из архива v11."
+                    )
+                else:
+                    sources = []
+                    st.error(f"Ошибка при поиске источников: {type(exc).__name__}: {exc}")
             except Exception as exc:
                 sources = []
                 st.error(f"Ошибка при поиске источников: {type(exc).__name__}: {exc}")
